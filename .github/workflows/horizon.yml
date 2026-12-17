@@ -59,6 +59,16 @@ jobs:
           persist-credentials: false
       - name: Set upstream revision for packaging
         run: echo "HORIZON_SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: .voxel-overlay
+          persist-credentials: false
+      - name: Install custom Voxel launcher
+        run: |
+          cp .voxel-overlay/voxel-launcher/Root.swift packaging/ios/Launcher/Root.swift
+          cp .voxel-overlay/voxel-launcher/RealLauncherService.swift packaging/ios/Launcher/Model/RealLauncherService.swift
+          python3 -c 'import plistlib; p="packaging/ios/GameInfo.plist"; d=plistlib.load(open(p,"rb")); d["CFBundleDisplayName"]="Voxel"; plistlib.dump(d,open(p,"wb"))'
+          xcrun swiftc -frontend -parse packaging/ios/Launcher/Root.swift packaging/ios/Launcher/Model/RealLauncherService.swift
       - name: Check the Apple toolchain
         run: bash tools/ci/ios-toolchain.sh
       - name: Install xcodegen
@@ -94,8 +104,8 @@ jobs:
           rm -rf game-xcode && mkdir -p game-xcode/Payload
           cp -a build-ios/HorizonGame.app game-xcode/Payload/
           # Zip updates an existing archive in place, retaining files removed since the last build.
-          ( cd game-xcode && zip -qry Horizon-game-unsigned.ipa Payload )
-          mv -f game-xcode/Horizon-game-unsigned.ipa Horizon-game-unsigned.ipa
+          ( cd game-xcode && zip -qry Voxel-unsigned.ipa Payload )
+          mv -f game-xcode/Voxel-unsigned.ipa Voxel-unsigned.ipa
       - name: Preserve the Xcode failure log
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -105,11 +115,11 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Audit the unsigned distributable
-        run: python3 tools/ci/ios_release.py Horizon-game-unsigned.ipa --expect-commit "$HORIZON_SOURCE_SHA" --run-number "$GITHUB_RUN_NUMBER" --run-attempt "$GITHUB_RUN_ATTEMPT" --require-launcher --client-id "$HORIZON_MSA_CLIENT_ID" --minimum-ios "$IPHONEOS_DEPLOYMENT_TARGET"
+        run: python3 tools/ci/ios_release.py Voxel-unsigned.ipa --expect-commit "$HORIZON_SOURCE_SHA" --run-number "$GITHUB_RUN_NUMBER" --run-attempt "$GITHUB_RUN_ATTEMPT" --require-launcher --client-id "$HORIZON_MSA_CLIENT_ID" --minimum-ios "$IPHONEOS_DEPLOYMENT_TARGET"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         id: upload-ipa
         with:
-          name: horizon-ios-game-${{ github.run_attempt }}
-          path: Horizon-game-unsigned.ipa
+          name: voxel-ios-${{ github.run_attempt }}
+          path: Voxel-unsigned.ipa
           retention-days: 7
           if-no-files-found: error

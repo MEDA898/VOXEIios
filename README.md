@@ -1,2 +1,2 @@
-# Horizon iOS build
-Builds the native Horizon game and SwiftUI launcher from Kelly-Inc/horizon-ios at cd2fbebaac98c43dcaa9492e139bc787617895ff. Original source and notices are retained in upstream checkout. No Minecraft assets are bundled; use legally obtained game files. Previous voxel prototype is retained in history and is not built by CI.
+# Voxel iOS
+Custom SwiftUI launcher over the pinned Horizon Rust engine (Kelly-Inc/horizon-ios, MIT). The build overlays our launcher files onto upstream; upstream licensing notices remain. Import a prepared game ZIP from your own copy or an authorized HTTPS URL. No game assets bundled. Game saves and gameplay are handled by Horizon. Unsigned IPA is produced by GitHub Actions. This version is not yet device tested.
