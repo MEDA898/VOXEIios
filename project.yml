@@ -1,0 +1,21 @@
+name: VoxelIOS
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  VoxelIOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: ios-launcher
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.voxelengine.ios
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: "$(SRCROOT)/ios-launcher/EngineBridge.h"
+        OTHER_LDFLAGS: ["$(inherited)", "-lc++", "-lobjc", "-framework", "Metal", "-framework", "QuartzCore", "-framework", "CoreGraphics", "-framework", "IOSurface", "-framework", "Foundation", "-framework", "UIKit"]
+    dependencies:
+      - framework: Frameworks/VoxelEngine.xcframework
+        embed: false
